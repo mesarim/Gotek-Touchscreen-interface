@@ -76,7 +76,7 @@
 #define WEBBY_BOARD    "supermini"
 #define WEBBY_KIND     1
 #endif
-#define FW_VERSION     "Webby-1.6.15-" WEBBY_BOARD   // 1.6.15 (16 Oct 2026, Dimmy): MODE per dongle (PREF=auto|standalone|link) + live fallback to the own AP when the home link drops, POST /api/mode, mode fields in status | 1.6.14 (16 Oct 2026, Dimmy): OTA guard - the dongle refuses a firmware image of another chip, flash size or board kind (GTIKIND marker), board id 1/2/3 in pair reply/hello/status, OTA replies 400/403/500/200 | 1.6.13 (12 Oct 2026, Dimmy): the owner lock covers the DISK path in ESP-NOW mode (Mez, after Kickstart: the lock only guarded pairing/eject, any screen or phone with gotek1234 could fling) - while the dongle has an owner and its AP password is still the default, only owner stations may join the AP (others are deauthed at the join, and swept every 2 s if they were already on), use TCP 3333 (0x05) or the mutating web routes (403) - a BOOT 5 s / SHARE window (both 2 min now, BOOT was 30 s) opens all of that to anyone for its duration, so a phone can get on and set a password; a dongle that fell back to ESP-NOW because the home join failed (= away from home) no longer enrols the first screen that scans - BOOT 5 s or SHARE opens it; /status and /api/system/info say locked + owners; the dongle gets its OWN AP name and password (its page, Wi-Fi tab, or an owner screen over TCP 0x0B SET_SSID / 0x0C SET_APPASS; also 0x0D LIST_OWNERS / 0x0E REMOVE_OWNER), once a password is set it is the gate and the MAC checks are off; an owner screen learns password + name in the pairing reply (pad[40]=0x5A), never the broadcast hello; BOOT 15 s wipes owners AND restores GotekOMEGA-XXXX / gotek1234; a new AP name/password is applied live (no reboot, the Amiga keeps its disk); WEBBY.TXT has one writer, so the device name survives a creds wipe | 1.6.12 (8 Oct 2026, Dimmy): a fling or browser upload that fails leaves the dongle cleanly EMPTY (no stale dirty map / load_id, nothing is wiped before the first payload byte, a header with no body no longer ejects the Amiga's disk or blocks 30 s) | Config-tab Save keeps the stored password (it used to write PASS= blank and reboot onto the own AP) | an aborted OTA can be retried without a power cycle | a home join that failed at boot is retried every 3 min while the dongle is idle | first fleet election after a full beacon round, peers stale after 5 missed beacons (was: every boot grabbed gotekomega.local for 12 s) | pairing reply says HD-capable + max image bytes (pad[1..6]) | /api/wifi/scan served, /api/wifi/status with the keys the page reads, rssi in /status | the shared page comes straight from firmware/shared (the dongle folders carried a copy from 4 Sep) | 1.6.11: the fleet leader answers to gotekomega.local AND its own gotekomega-xxxx.local | /status has "ap_mac" (the MAC a paired screen knows) | the phone's "sign in to network" window shows a short signpost (keep the network, then open 192.168.4.1 in the browser) instead of the app, which half-worked there - no disk upload, and it closed when you kept the network | 1.6.10: the dongle's page in Polish and Czech (PL, CS in the language bar; a browser set to either gets it automatically) | 1.6.9: the dongle's own page (192.168.4.1) fixed - real version, any disk image up to 1.75 MB, header fits a phone, accents back, every line translated, the real Wi-Fi name, links to the full interface / flasher / help | 1.6.8: SuperMini / S3-Zero builds from one source (WEBBY_ZERO); the Wi-Fi name really is unique now - GotekOMEGA-XXXX came out as GotekOMEGA-0000 on every dongle (the MAC was read before the radio had started) | 1.6.7: take-over check moved to TCP command 0x0A (0x07 is ENROLL in the fleet contract) | 1.6.6: two screens can share this dongle - SHARE from an owner screen opens pairing for one more screen (2 min); the dongle remembers which screen sent the disk, tells scanning screens, and asks before another screen takes it over (refuses while that screen's saves are not handed back, unless forced); save reports go to the screen that sent the disk | 1.6.5: deleting the dongle on its GTi puts it back to "looking for a new owner"; a dongle with no owner always accepts pairing (was: shut after the first pairing, never reopened, and shut 6 min after power-on)
+#define FW_VERSION     "Webby-1.6.16-" WEBBY_BOARD   // 1.6.16 (18 Dec 2026, Dimmy): the dongle keeps its DD disk across a power-off (the Amiga switches the dongle off with it, the RAM disk used to be lost) - a 901,120-byte ADF is saved to LittleFS (/LASTDISK.ADF + /LASTDISK.TXT with name + CRC32) once it is in, re-saved 3 s after the Amiga's last write, and put back in the RAM disk at boot before USB starts; eject or any other size forgets it; KEEP=ON|OFF in WEBBY.TXT, POST /api/keep, keep/kept in /status | 1.6.15 (16 Oct 2026, Dimmy): MODE per dongle (PREF=auto|standalone|link) + live fallback to the own AP when the home link drops, POST /api/mode, mode fields in status | 1.6.14 (16 Oct 2026, Dimmy): OTA guard - the dongle refuses a firmware image of another chip, flash size or board kind (GTIKIND marker), board id 1/2/3 in pair reply/hello/status, OTA replies 400/403/500/200 | 1.6.13 (12 Oct 2026, Dimmy): the owner lock covers the DISK path in ESP-NOW mode (Mez, after Kickstart: the lock only guarded pairing/eject, any screen or phone with gotek1234 could fling) - while the dongle has an owner and its AP password is still the default, only owner stations may join the AP (others are deauthed at the join, and swept every 2 s if they were already on), use TCP 3333 (0x05) or the mutating web routes (403) - a BOOT 5 s / SHARE window (both 2 min now, BOOT was 30 s) opens all of that to anyone for its duration, so a phone can get on and set a password; a dongle that fell back to ESP-NOW because the home join failed (= away from home) no longer enrols the first screen that scans - BOOT 5 s or SHARE opens it; /status and /api/system/info say locked + owners; the dongle gets its OWN AP name and password (its page, Wi-Fi tab, or an owner screen over TCP 0x0B SET_SSID / 0x0C SET_APPASS; also 0x0D LIST_OWNERS / 0x0E REMOVE_OWNER), once a password is set it is the gate and the MAC checks are off; an owner screen learns password + name in the pairing reply (pad[40]=0x5A), never the broadcast hello; BOOT 15 s wipes owners AND restores GotekOMEGA-XXXX / gotek1234; a new AP name/password is applied live (no reboot, the Amiga keeps its disk); WEBBY.TXT has one writer, so the device name survives a creds wipe | 1.6.12 (8 Oct 2026, Dimmy): a fling or browser upload that fails leaves the dongle cleanly EMPTY (no stale dirty map / load_id, nothing is wiped before the first payload byte, a header with no body no longer ejects the Amiga's disk or blocks 30 s) | Config-tab Save keeps the stored password (it used to write PASS= blank and reboot onto the own AP) | an aborted OTA can be retried without a power cycle | a home join that failed at boot is retried every 3 min while the dongle is idle | first fleet election after a full beacon round, peers stale after 5 missed beacons (was: every boot grabbed gotekomega.local for 12 s) | pairing reply says HD-capable + max image bytes (pad[1..6]) | /api/wifi/scan served, /api/wifi/status with the keys the page reads, rssi in /status | the shared page comes straight from firmware/shared (the dongle folders carried a copy from 4 Sep) | 1.6.11: the fleet leader answers to gotekomega.local AND its own gotekomega-xxxx.local | /status has "ap_mac" (the MAC a paired screen knows) | the phone's "sign in to network" window shows a short signpost (keep the network, then open 192.168.4.1 in the browser) instead of the app, which half-worked there - no disk upload, and it closed when you kept the network | 1.6.10: the dongle's page in Polish and Czech (PL, CS in the language bar; a browser set to either gets it automatically) | 1.6.9: the dongle's own page (192.168.4.1) fixed - real version, any disk image up to 1.75 MB, header fits a phone, accents back, every line translated, the real Wi-Fi name, links to the full interface / flasher / help | 1.6.8: SuperMini / S3-Zero builds from one source (WEBBY_ZERO); the Wi-Fi name really is unique now - GotekOMEGA-XXXX came out as GotekOMEGA-0000 on every dongle (the MAC was read before the radio had started) | 1.6.7: take-over check moved to TCP command 0x0A (0x07 is ENROLL in the fleet contract) | 1.6.6: two screens can share this dongle - SHARE from an owner screen opens pairing for one more screen (2 min); the dongle remembers which screen sent the disk, tells scanning screens, and asks before another screen takes it over (refuses while that screen's saves are not handed back, unless forced); save reports go to the screen that sent the disk | 1.6.5: deleting the dongle on its GTi puts it back to "looking for a new owner"; a dongle with no owner always accepts pairing (was: shut after the first pairing, never reopened, and shut 6 min after power-on)
 #define ESPNOW_CHANNEL 6
 //  Board profile 
 // Runs on ANY ESP32-S3 with: >=2MB PSRAM (the RAM disk lives there), the native
@@ -188,6 +188,13 @@ static inline void dSet(uint8_t*m,uint32_t i){m[i>>3]|=(uint8_t)(1u<<(i&7));}
 static inline void dClr(uint8_t*m,uint32_t i){m[i>>3]&=(uint8_t)~(1u<<(i&7));}
 static inline void wrLE32(uint8_t*p,uint32_t v);   // 1.6.12: used in the pairing reply before its definition
 static portMUX_TYPE g_dirtyMux = portMUX_INITIALIZER_UNLOCKED;   // 1.6.12: g_dirty + g_dirty_count are touched from the USB task (onWrite) and from loop()
+// 1.6.16: keep the loaded DD disk across a power-off (KEEP=ON|OFF in WEBBY.TXT, default ON). The state lives here because onWrite
+// (USB task) feeds it; the code is in the "KEEP" block below the WEBBY.TXT writer.
+static bool              g_keep_on       = true;
+static volatile bool     g_keep_armed    = false;   // the loaded disk is a DD ADF that is to be kept on flash
+static volatile bool     g_keep_dirty    = false;   // the RAM disk differs from the copy on flash (just inserted, or the Amiga wrote)
+static volatile uint32_t g_keep_write_ms = 0;       // millis() of the insert / last Amiga write that made it dirty
+static void keepForget();                           // eject and failed loads: drop the kept disk (defined below)
 static void dirtyReset(){portENTER_CRITICAL(&g_dirtyMux);memset(g_dirty,0,sizeof(g_dirty));g_dirty_count=0;portEXIT_CRITICAL(&g_dirtyMux);g_last_write_ms=0;g_next_beacon_ms=0;}
 static uint32_t crc32sw(uint32_t crc,const uint8_t*p,size_t n){
   crc=~crc;
@@ -279,6 +286,7 @@ static int32_t onWrite(uint32_t lba, uint32_t off, uint8_t* buf, uint32_t n) {
     if(l<DATA_LBA)continue;
     uint32_t i=l-DATA_LBA;
     if(i>=imgSecs)continue;
+    if(g_keep_armed){ g_keep_write_ms=millis(); g_keep_dirty=true; }   // 1.6.16: loop() re-saves the disk once the Amiga has been quiet for 3 s
     portENTER_CRITICAL(&g_dirtyMux); if(!dGet(g_dirty,i)){dSet(g_dirty,i);g_dirty_count=g_dirty_count+1;} portEXIT_CRITICAL(&g_dirtyMux);
   }
   g_last_write_ms=millis();
@@ -534,7 +542,7 @@ static void handleESPNOW(const uint8_t* data, int len, const uint8_t* src) {
     // 1.6.4 (#24): an unclaimed dongle stays open (JFW); once an owner exists, only an owner may eject.
     if (_owner_count > 0 && !(haveSrc && isOwner(src))) return;
     if (g_disk_loaded) { hardDetach(); g_disk_loaded=false; }
-    dirtyReset(); ledBlue(false); loaderClear();
+    dirtyReset(); ledBlue(false); loaderClear(); keepForget();
     oledStatus("Gotek OMEGA " FW_VERSION, "Ejected", "", "Ready");
     return;
   }
@@ -691,6 +699,7 @@ static void loadWifiCfg() {
     else if (line.startsWith("NAME=")) g_devname = line.substring(5);
     else if (line.startsWith("APSSID=")) { g_ap_ssid = line.substring(7); g_ap_ssid.trim(); }   // 1.6.13
     else if (line.startsWith("APPASS=")) { g_ap_pass = line.substring(7); g_ap_pass.trim(); }   // 1.6.13
+    else if (line.startsWith("KEEP=")) { String v=line.substring(5); v.trim(); v.toUpperCase(); g_keep_on = !(v=="OFF"||v=="0"||v=="NO"); }   // 1.6.16
     else if (line.startsWith("LED="))  { String v=line.substring(4); v.trim(); v.toUpperCase(); g_led_enabled = !(v=="OFF"||v=="0"||v=="NO"); }
   }
   f.close();
@@ -709,7 +718,142 @@ static void writeWebbyCfg() {
   f.printf("APSSID=%s\n", g_ap_ssid.c_str());
   f.printf("APPASS=%s\n", g_ap_pass.c_str());
   if (!g_led_enabled) f.printf("LED=OFF\n");   // was read but never written back
+  f.printf("KEEP=%s\n", g_keep_on ? "ON" : "OFF");   // 1.6.16
   f.close();
+}
+
+// ============================================================================
+// KEEP (1.6.16): the loaded DD disk survives a power-off. The Amiga powers the dongle, so the PSRAM disk is gone when it
+// is switched off. A 901,120-byte ADF is copied to LittleFS: /LASTDISK.ADF (the bytes) + /LASTDISK.TXT (name, FAT name,
+// size, CRC32 - written LAST, it is the commit marker). Only ONE copy fits the 1.4 MB partition, so a save first deletes the
+// old copy (meta first) and writes a temp file that is renamed when complete: a power loss mid-save leaves no meta, so a
+// half disk is never restored (the CRC is checked on restore as well). The save is done in loop(), one 4 KB chunk per
+// pass (a flash write stalls the cache and PSRAM, so keep each stall short and let the web/TCP/ESP-NOW code run between
+// chunks), never in the USB callback.
+// ============================================================================
+#define KEEP_ADF      "/LASTDISK.ADF"
+#define KEEP_TMP      "/LASTDISK.TMP"
+#define KEEP_META     "/LASTDISK.TXT"
+#define KEEP_MTMP     "/LASTDISK.MTM"
+#define KEEP_CHUNK    4096
+#define KEEP_SPARE    16384            // free space wanted on top of the disk itself
+#define KEEP_SETTLE_MS 3000            // quiet time after the last Amiga write before a re-save
+static String   g_keep_fat  = "";      // the 8.3 name in the FAT root of the loaded disk (restored with it)
+static String   g_kept_name = "";      // display name of the disk on flash ("" = none), for /status
+static File     g_keep_f;
+static bool     g_keep_busy = false;   // a save is under way
+static uint32_t g_keep_off = 0, g_keep_crc = 0;
+static uint8_t  g_keep_buf[KEEP_CHUNK];   // the chunk is copied out of PSRAM first, so its CRC is that of the bytes written
+
+static bool keepFs() { static bool ok = false; if (!ok) ok = LittleFS.begin(true); return ok; }
+static void keepRm(const char* p) { if (LittleFS.exists(p)) LittleFS.remove(p); }
+static void keepRemoveFiles() {   // meta first: from that moment nothing can be restored
+  if (!keepFs()) return;
+  keepRm(KEEP_META); keepRm(KEEP_MTMP); keepRm(KEEP_ADF); keepRm(KEEP_TMP);
+}
+static void keepForget() {
+  if (g_keep_busy) { g_keep_f.close(); g_keep_busy = false; }
+  g_keep_armed = false; g_keep_dirty = false; g_kept_name = "";
+  keepRemoveFiles();
+}
+static String keepClean(String s) { s.replace("\r", " "); s.replace("\n", " "); return s; }
+// A disk went in (TCP fling or browser upload; g_image_size and g_loaded_name are set): the old copy is stale now.
+static void keepOnInsert(const String& fatName) {
+  keepForget();
+  g_keep_fat = fatName;
+  if (g_image_size != ADF_DEFAULT_SIZE) { Serial.printf("[KEEP] %u bytes is not a DD disk - not kept\n", (unsigned)g_image_size); return; }
+  if (!g_keep_on) return;
+  g_keep_armed = true; g_keep_dirty = true; g_keep_write_ms = millis();
+}
+static void keepAbort(const char* why) {
+  Serial.printf("[KEEP] save failed: %s - not kept\n", why);
+  if (g_keep_busy) { g_keep_f.close(); g_keep_busy = false; }
+  keepRemoveFiles(); g_kept_name = ""; g_keep_armed = false; g_keep_dirty = false;
+}
+static bool keepBegin() {
+  g_keep_dirty = false;   // cleared first: an Amiga write during the save sets it again and the next pass saves again
+  if (!keepFs()) { keepAbort("LittleFS"); return false; }
+  keepRemoveFiles(); g_kept_name = "";
+  if (LittleFS.totalBytes() - LittleFS.usedBytes() < (size_t)ADF_DEFAULT_SIZE + KEEP_SPARE) { keepAbort("no room on flash"); return false; }
+  g_keep_f = LittleFS.open(KEEP_TMP, "w");
+  if (!g_keep_f) { keepAbort("cannot create the temp file"); return false; }
+  g_keep_off = 0; g_keep_crc = 0; g_keep_busy = true;
+  Serial.printf("[KEEP] saving %s\n", g_loaded_name.c_str());
+  return true;
+}
+static void keepCommit() {
+  g_keep_f.close(); g_keep_busy = false;
+  if (!LittleFS.rename(KEEP_TMP, KEEP_ADF)) { keepAbort("rename"); return; }
+  File m = LittleFS.open(KEEP_MTMP, "w");
+  if (!m) { keepAbort("meta"); return; }
+  String name = keepClean(g_loaded_name);
+  m.printf("NAME=%s\nFAT=%s\nSIZE=%u\nCRC=%08X\n", name.c_str(), g_keep_fat.c_str(), (unsigned)ADF_DEFAULT_SIZE, (unsigned)g_keep_crc);
+  m.close();
+  if (!LittleFS.rename(KEEP_MTMP, KEEP_META)) { keepAbort("meta rename"); return; }
+  g_kept_name = name;
+  Serial.printf("[KEEP] saved %s crc %08X%s\n", name.c_str(), (unsigned)g_keep_crc, g_keep_dirty ? " (written to meanwhile, saving again)" : "");
+}
+static void keepChunk() {   // one 4 KB chunk of the ADF (the data region of the RAM disk) to the temp file
+  const uint8_t* src = g_disk + DATA_LBA * SECTOR_SIZE;
+  size_t n = min((uint32_t)KEEP_CHUNK, (uint32_t)ADF_DEFAULT_SIZE - g_keep_off);
+  memcpy(g_keep_buf, src + g_keep_off, n);
+  if (g_keep_f.write(g_keep_buf, n) != n) { keepAbort("flash write"); return; }
+  g_keep_crc = crc32sw(g_keep_crc, g_keep_buf, n);
+  g_keep_off += n;
+  if (g_keep_off >= ADF_DEFAULT_SIZE) keepCommit();
+}
+static void keepLoop() {   // every loop() pass
+  if (!g_keep_armed) return;
+  if (!g_disk_loaded) { if (g_keep_busy) keepForget(); return; }
+  if (!g_keep_busy) {
+    if (!g_keep_dirty || (uint32_t)(millis() - g_keep_write_ms) < KEEP_SETTLE_MS) return;
+    if (!keepBegin()) return;
+  }
+  keepChunk();
+}
+// setup(): the RAM disk is allocated, USB is not up yet. True when the saved disk is in the RAM disk now.
+static bool keepRestore() {
+  if (!keepFs()) return false;
+  keepRm(KEEP_TMP); keepRm(KEEP_MTMP);   // leftovers of a save that lost power
+  if (!g_keep_on) { keepRemoveFiles(); return false; }   // KEEP=OFF: a stale disk must not come back when it is switched on again
+  if (!LittleFS.exists(KEEP_META) && !LittleFS.exists(KEEP_ADF)) return false;
+  String name, fat; uint32_t size = 0, crc = 0; bool haveCrc = false;
+  File m = LittleFS.open(KEEP_META, "r");
+  if (m) {
+    while (m.available()) {
+      String l = m.readStringUntil('\n'); l.trim();
+      if      (l.startsWith("NAME=")) name = l.substring(5);
+      else if (l.startsWith("FAT="))  fat  = l.substring(4);
+      else if (l.startsWith("SIZE=")) size = (uint32_t)strtoul(l.c_str() + 5, nullptr, 10);
+      else if (l.startsWith("CRC="))  { crc = (uint32_t)strtoul(l.c_str() + 4, nullptr, 16); haveCrc = true; }
+    }
+    m.close();
+  }
+  bool ok = (name.length() && fat.length() && haveCrc && size == ADF_DEFAULT_SIZE);
+  if (ok) {
+    File f = LittleFS.open(KEEP_ADF, "r");
+    ok = f && f.size() == ADF_DEFAULT_SIZE;
+    uint8_t* dst = g_disk + DATA_LBA * SECTOR_SIZE; uint32_t got = 0, c = 0;
+    while (ok && got < ADF_DEFAULT_SIZE) {
+      size_t n = min((uint32_t)KEEP_CHUNK, (uint32_t)ADF_DEFAULT_SIZE - got);
+      if (f.read(dst + got, n) != n) { ok = false; break; }
+      c = crc32sw(c, dst + got, n); got += n;
+    }
+    if (f) f.close();
+    ok = ok && (c == crc);
+  }
+  if (!ok) {
+    Serial.println("[KEEP] saved disk is not valid - deleted, starting empty");
+    keepRemoveFiles();
+    build_volume("DISK.ADF", ADF_DEFAULT_SIZE);   // the data region may hold half a disk
+    return false;
+  }
+  build_volume_ex(fat.c_str(), ADF_DEFAULT_SIZE, false);   // the data is in place; the FAT/root go over it, as for any insert
+  g_image_size = ADF_DEFAULT_SIZE; g_load_id++; dirtyReset();
+  g_loaded_name = name; g_keep_fat = fat; g_kept_name = name;
+  g_keep_armed = true; g_keep_dirty = false;
+  Serial.printf("[KEEP] restored %s\n", name.c_str());
+  return true;
 }
 static void saveWifiCfg(const String& ssid, const String& pass) { g_ssid = ssid; g_pass = pass; setPref("auto"); writeWebbyCfg(); }
 static void setModeEspnow() { setPref("standalone"); writeWebbyCfg(); }   // keep any saved SSID/PASS, just flip the mode
@@ -726,7 +870,7 @@ static inline void wrLE16(uint8_t*p,uint16_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v
 static void doEject(WiFiClient& client, bool force){
   if (!force && g_dirty_count > 0) { client.write((uint8_t)0x02); client.flush(); return; }
   if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; }
-  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear();
+  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear(); keepForget();
   oledStatus("Gotek OMEGA " FW_VERSION, "Ejected (app)", "", "Ready");
   client.write((uint8_t)0x01); client.flush();
 }
@@ -770,7 +914,7 @@ static void sendStatusBeacon(){
 static void markDiskEmpty(const char* why) {
   if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; }
   dirtyReset(); g_loaded_name = ""; g_image_size = 0; g_load_id++; g_next_name = "";
-  loaderClear(); ledBlue(false); g_next_status_ms = 0;
+  loaderClear(); ledBlue(false); g_next_status_ms = 0; keepForget();
   Serial.printf("[DISK] empty: %s\n", why);
 }
 // 1.6.13: the owner-only commands. ESP-NOW mode, over our own AP, from a station whose MAC is an owner -
@@ -886,6 +1030,7 @@ static void handleTCPClient(WiFiClient& client) {
   while (client.available() <= 0 && client.connected() && millis()-t0 < 5000) delay(1);
   if (client.available() <= 0) { free(buf); client.write((uint8_t)0x00); client.stop(); oledStatus("No data", "", "", "disk untouched"); return; }
   if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; }
+  keepForget();   // 1.6.16: the data region is about to change; a failed fling leaves the dongle empty
   t0 = millis();
   while (received < size && millis()-t0 < 30000) {   // 30s = max STALL (no progress), not total  a slow-but-steady fling completes; t0 resets on every read below
     if (!client.connected()) break;
@@ -904,6 +1049,7 @@ static void handleTCPClient(WiFiClient& client) {
     g_next_name = "";   // consume it  the next fling must set its own name
     uint8_t ack[5]; ack[0]=0x01; wrLE32(ack+1,g_load_id); client.write(ack,5); client.flush(); delay(100); client.stop();
     if (g_disk_loaded) hardDetach(); hardAttach(); g_disk_loaded = true; g_next_status_ms = 0; ledBlue(true); ledActivity();
+    keepOnInsert(fatName);   // 1.6.16: a DD disk is kept on flash
     // 1.6.6: remember which screen sent it; if that screen is an owner, its save reports go to it from now on
     if (g_claim_pending && millis() - g_claim_ms < 20000) {
       memcpy(g_loader_mac, g_claim_mac, 6); memcpy(g_loader_name, g_claim_name, 25); g_claim_pending = false;
@@ -972,6 +1118,7 @@ static String statusJson(){
   s += ",\"ssid\":\""; s += jsonEsc(g_ssid); s += "\"";
   s += ",\"devname\":\""; s += jsonEsc(discoName()); s += "\"";   // #name: current device name (custom or mac-based) for portal pre-fill + the fleet
   { uint8_t am[6] = {0}; esp_read_mac(am, ESP_MAC_WIFI_SOFTAP); char ab[20]; snprintf(ab, sizeof(ab), "%02x:%02x:%02x:%02x:%02x:%02x", am[0],am[1],am[2],am[3],am[4],am[5]); s += ",\"ap_mac\":\""; s += ab; s += "\""; }   // 1.6.11: the MAC a paired screen knows (PKT_PAIR_REPLY), so it can tell this dongle exactly on home Wi-Fi (#110)
+  s += ","; s += keepFields();   // 1.6.16
   s += ",\"join_failed\":"; s += (g_join_failed ? "true" : "false");
   s += ",\"locked\":"; s += (_owner_count > 0 ? "true" : "false");   // 1.6.13: the dongle has owners
   s += ",\"owners\":"; s += String((unsigned)_owner_count);
@@ -995,6 +1142,7 @@ static void webFinishLoad(){
   g_image_size = size; g_load_id++; dirtyReset();
   if (g_disk_loaded) hardDetach();
   hardAttach(); g_disk_loaded = true; g_next_status_ms = 0; ledBlue(true); ledActivity();
+  keepOnInsert(to83keepext(g_up_name));   // 1.6.16: a DD disk is kept on flash
   oledStatus("LOADED!", "", "USB: attached", "Gotek ready");
   sendSimple(PKT_XIAO_DONE);   // harmless if no ESP-NOW peer
 }
@@ -1008,7 +1156,7 @@ static void handleUpload(){
     if (g_up_refused) return;   // 1.6.13: swallow the body, the disk stays as it is
     // 1.6.12: detach on the FIRST data chunk, not at START - an upload that dies before any
     // data (or a 0-byte file) leaves the Amiga's disk alone
-    if (g_up_recv == 0 && up.currentSize > 0 && g_disk_loaded) { hardDetach(); g_disk_loaded = false; ledBlue(false); }
+    if (g_up_recv == 0 && up.currentSize > 0) { keepForget(); if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; ledBlue(false); } }   // 1.6.16: keepForget too - the data region is about to change
     if (!g_up_overflow && g_up_recv + up.currentSize <= MAX_FILE_BYTES) {
       memcpy(g_disk + DATA_LBA*SECTOR_SIZE + g_up_recv, up.buf, up.currentSize);
       g_up_recv += up.currentSize;
@@ -1031,7 +1179,7 @@ static void handleUploadDone(){
 static void handleEjectWeb(){
   if (!webOwnerOk()) { webRefuse(); return; }   // 1.6.13
   if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; }
-  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear();
+  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear(); keepForget();
   oledStatus("Gotek OMEGA " FW_VERSION, "Ejected (web)", "", "Ready");
   server.send(200,"application/json", statusJson());
 }
@@ -1105,6 +1253,22 @@ static void apiModeSet(){
   bool busy = g_disk_loaded || g_dirty_count > 0;
   server.send(200, "application/json", String("{\"ok\":true,\"mode\":\"") + m + "\",\"applies\":\"" + (busy ? "after_eject" : "now") + "\",\"changed\":true}");
   if (busy) g_mode_pending = true; else { delay(400); ESP.restart(); }
+}
+
+static String keepFields() { return String("\"keep\":") + (g_keep_on ? "true" : "false") + ",\"kept\":\"" + jsonEsc(g_kept_name) + "\""; }
+// POST keep=on|off (owner-gated, like /api/mode). Off forgets the copy on flash at once; on saves the disk that is in now.
+static void apiKeepGet() { server.send(200, "application/json", String("{\"ok\":true,") + keepFields() + ",\"saving\":" + (g_keep_busy ? "true" : "false") + "}"); }
+static void apiKeepSet() {
+  if (!webOwnerOk()) { webRefuse(); return; }
+  String v = server.arg("keep"); v.trim(); v.toLowerCase();
+  if (v != "on" && v != "off" && v != "1" && v != "0" && v != "true" && v != "false") { server.send(400, "application/json", "{\"ok\":false,\"error\":\"bad_keep\",\"err\":\"keep must be on or off\"}"); return; }
+  bool on = (v == "on" || v == "1" || v == "true");
+  if (on != g_keep_on) {
+    g_keep_on = on; writeWebbyCfg();
+    if (!on) keepForget();
+    else if (g_disk_loaded && g_image_size == ADF_DEFAULT_SIZE) { g_keep_armed = true; g_keep_dirty = true; g_keep_write_ms = millis(); }
+  }
+  apiKeepGet();
 }
 
 // The page (self-contained; talks to the real endpoints above)
@@ -1274,6 +1438,7 @@ static void apiSystemInfo(){
   j += "\"locked\":"; j += (_owner_count > 0 ? "true" : "false"); j += ",";   // 1.6.13
   j += "\"owners\":"; j += String((unsigned)_owner_count); j += ",";
   j += "\"ap_custom_pass\":"; j += (g_ap_pass.length() ? "true" : "false"); j += ",";
+  j += keepFields(); j += ",";   // 1.6.16
   j += "\"internet\":"; j += (g_webmode==1 ? "true" : "false"); j += ",";
   j += "\"internet_ssid\":\""; j += (g_webmode==1 ? jsonEsc(g_ssid) : String("")); j += "\",";
   j += "\"internet_ip\":\""; j += (g_webmode==1 ? ip : String("")); j += "\",";
@@ -1299,7 +1464,7 @@ static void apiDiskStatus(){
 static void apiDiskUnload(){
   if (!webOwnerOk()) { webRefuse(); return; }   // 1.6.13
   if (g_disk_loaded) { hardDetach(); g_disk_loaded = false; }
-  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear();
+  dirtyReset(); g_loaded_name=""; ledBlue(false); loaderClear(); keepForget();
   server.send(200,"application/json","{\"status\":\"ok\"}");
 }
 static void apiGamesUploadDone(){
@@ -1535,6 +1700,8 @@ static void startWebServer(){
   server.on("/espnow", HTTP_POST, handleEspnowWeb);
   server.on("/api/mode", HTTP_GET,  apiModeGet);    // 1.6.15
   server.on("/api/mode", HTTP_POST, apiModeSet);
+  server.on("/api/keep", HTTP_GET,  apiKeepGet);    // 1.6.16
+  server.on("/api/keep", HTTP_POST, apiKeepSet);
   server.on("/api/ap", HTTP_POST, apiApSave);   // 1.6.13: own AP name / password
   // PANEL: /api/* shim the SPA calls (has_sd:false dongle surface)
   server.on("/api/system/info",  HTTP_GET,  apiSystemInfo);
@@ -1703,21 +1870,24 @@ void setup() {
   ledInit(); pinMode(BOOT_PIN, INPUT_PULLUP);
   _rxQueue = xQueueCreate(32, sizeof(RxPkt));
 
+  loadWifiCfg();      // 1.6.16: first - KEEP= (and LED=) are needed before the RAM disk is built
+
   // PSRAM ramdisk
   g_disk = (uint8_t*)ps_malloc((size_t)TOTAL_SECTORS*SECTOR_SIZE);
   if (!g_disk) g_disk = (uint8_t*)malloc((size_t)TOTAL_SECTORS*SECTOR_SIZE);
   if (!g_disk) { Serial.println("[FATAL] RAM disk alloc failed \u2014 enable PSRAM (QSPI) in the board menu, or the disk is too big for this board's PSRAM"); oledStatus("FATAL: no RAM","Set PSRAM=QSPI","in board menu",""); while(true){ledRed(true);delay(200);ledRed(false);delay(200);} }
   build_volume("DISK.ADF", ADF_DEFAULT_SIZE);
+  bool kept = keepRestore();   // 1.6.16: the last DD disk comes back before USB is up
 
   // USB MSC
   USB.onEvent(usbEventCb);
   MSC.vendorID("ESP32"); MSC.productID("GOTEK"); MSC.productRevision("1.0");
   MSC.onRead(onRead); MSC.onWrite(onWrite); MSC.mediaPresent(true);
   MSC.begin(TOTAL_SECTORS, SECTOR_SIZE); USB.begin();
-  hardDetach();
+  if (kept) { g_disk_loaded = true; g_usb_online = true; ledBlue(true); }   // 1.6.16: media is present from the first enumeration, the Gotek sees the disk at once
+  else hardDetach();
 
   loadConfig();       // enrolled owners (used in ESPNOW mode)
-  loadWifiCfg();      // WEBBY: home creds + mode
   fixPref();          // 1.6.15: PREF= (or derived from MODE=/SSID= for a file written by older firmware)
   loadTheme();        // PANEL: last-chosen web theme
   loadSkin();         // UI unity: the app's skin (NEO when none)
@@ -1784,6 +1954,7 @@ void loop() {
   // TCP app transfers (begun in both modes)
   WiFiClient client = _tcpServer.accept();
   if (client) handleTCPClient(client);
+  keepLoop();   // 1.6.16: save / re-save the kept disk, one chunk per pass
 
   // 1.6.12: a home join that failed at boot (router still coming up after a power cut) is
   // retried with a clean restart every 3 min - only while nobody is using the dongle. Before:
